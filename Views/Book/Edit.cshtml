@@ -1,0 +1,138 @@
+@model Bai8.Models.BookEditViewModel
+
+@{
+    ViewData["Title"] = "Sửa sách";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0" style="border-radius: 16px;">
+            <div class="card-header bg-warning text-dark text-center py-3" style="border-radius: 16px 16px 0 0;">
+                <h3 class="mb-0"><i class="bi bi-pencil-square"></i> Sửa sách</h3>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="ExistingImages" id="existingImagesInput" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Name" class="form-control form-control-lg" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Price" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <input asp-for="Price" class="form-control form-control-lg" />
+                            <span class="input-group-text">VNĐ</span>
+                        </div>
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+
+                    <!-- Ảnh hiện tại -->
+                    @{
+                        var existingImages = Model.GetExistingImageList();
+                    }
+                    @if (existingImages.Count > 0)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Ảnh hiện tại</label>
+                            <div class="row g-2" id="existingImagesContainer">
+                                @for (int i = 0; i < existingImages.Count; i++)
+                                {
+                                    <div class="col-4 col-md-3 position-relative existing-img-wrapper" data-img="@existingImages[i]">
+                                        <div class="border rounded overflow-hidden">
+                                            <img src="~/uploads/books/@existingImages[i]"
+                                                 class="img-fluid" style="height:120px; width:100%; object-fit:cover;" />
+                                        </div>
+                                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 rounded-circle delete-img-btn"
+                                                style="width:28px; height:28px; padding:0; line-height:28px;"
+                                                title="Xóa ảnh này">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </div>
+                                }
+                            </div>
+                            <div id="imagesToDeleteContainer"></div>
+                        </div>
+                    }
+
+                    <div class="mb-4">
+                        <label asp-for="ImageFiles" class="form-label fw-semibold"></label>
+                        <input asp-for="ImageFiles" type="file" class="form-control form-control-lg"
+                               multiple accept=".jpg,.jpeg,.png" id="imageInput" />
+                        <span asp-validation-for="ImageFiles" class="text-danger"></span>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i>
+                            Chỉ chấp nhận file <strong>JPG</strong> và <strong>PNG</strong>. Có thể chọn nhiều ảnh.
+                        </div>
+                        <div id="imagePreview" class="row g-2 mt-2"></div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-warning btn-lg px-5">
+                            <i class="bi bi-save"></i> Cập nhật
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Xóa ảnh hiện tại
+        document.querySelectorAll('.delete-img-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var wrapper = this.closest('.existing-img-wrapper');
+                var imgName = wrapper.getAttribute('data-img');
+
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'ImagesToDelete';
+                input.value = imgName;
+                document.getElementById('imagesToDeleteContainer').appendChild(input);
+
+                wrapper.style.transition = 'opacity 0.3s';
+                wrapper.style.opacity = '0';
+                setTimeout(function () { wrapper.remove(); }, 300);
+            });
+        });
+
+        // Preview ảnh mới
+        document.getElementById('imageInput').addEventListener('change', function (e) {
+            var preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            var allowedTypes = ['image/jpeg', 'image/png'];
+
+            Array.from(e.target.files).forEach(function (file) {
+                var col = document.createElement('div');
+                col.className = 'col-4 col-md-3';
+
+                if (!allowedTypes.includes(file.type)) {
+                    col.innerHTML = '<div class="border border-danger rounded p-2 text-center bg-danger bg-opacity-10">' +
+                        '<i class="bi bi-x-circle text-danger fs-3"></i>' +
+                        '<p class="text-danger small mb-0 text-truncate">' + file.name + '</p>' +
+                        '<small class="text-danger">Không hợp lệ!</small></div>';
+                } else {
+                    var reader = new FileReader();
+                    reader.onload = function (ev) {
+                        col.innerHTML = '<div class="border rounded overflow-hidden">' +
+                            '<img src="' + ev.target.result + '" class="img-fluid" style="height:120px; width:100%; object-fit:cover;" />' +
+                            '<p class="small text-muted text-center text-truncate mb-0 px-1">' + file.name + '</p></div>';
+                    };
+                    reader.readAsDataURL(file);
+                }
+                preview.appendChild(col);
+            });
+        });
+    </script>
+}

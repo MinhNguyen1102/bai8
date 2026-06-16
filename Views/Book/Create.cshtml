@@ -1,0 +1,96 @@
+@model Bai8.Models.BookCreateViewModel
+
+@{
+    ViewData["Title"] = "Thêm sách";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0" style="border-radius: 16px;">
+            <div class="card-header bg-success text-white text-center py-3" style="border-radius: 16px 16px 0 0;">
+                <h3 class="mb-0"><i class="bi bi-plus-circle"></i> Thêm sách mới</h3>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label fw-semibold"></label>
+                        <input asp-for="Name" class="form-control form-control-lg" placeholder="Nhập tên sách..." />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Price" class="form-label fw-semibold"></label>
+                        <div class="input-group">
+                            <input asp-for="Price" class="form-control form-control-lg" placeholder="Nhập giá..." />
+                            <span class="input-group-text">VNĐ</span>
+                        </div>
+                        <span asp-validation-for="Price" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ImageFiles" class="form-label fw-semibold"></label>
+                        <input asp-for="ImageFiles" type="file" class="form-control form-control-lg"
+                               multiple accept=".jpg,.jpeg,.png"
+                               id="imageInput" />
+                        <span asp-validation-for="ImageFiles" class="text-danger"></span>
+                        <div class="form-text">
+                            <i class="bi bi-info-circle"></i>
+                            Chỉ chấp nhận file <strong>JPG</strong> và <strong>PNG</strong>. Có thể chọn nhiều ảnh.
+                        </div>
+                        <div id="imagePreview" class="row g-2 mt-2"></div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                            <i class="bi bi-arrow-left"></i> Quay lại
+                        </a>
+                        <button type="submit" class="btn btn-success btn-lg px-5">
+                            <i class="bi bi-save"></i> Lưu sách
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.getElementById('imageInput').addEventListener('change', function (e) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+
+            const allowedTypes = ['image/jpeg', 'image/png'];
+
+            Array.from(e.target.files).forEach(function (file, index) {
+                const col = document.createElement('div');
+                col.className = 'col-4 col-md-3';
+
+                if (!allowedTypes.includes(file.type)) {
+                    col.innerHTML = `
+                        <div class="border border-danger rounded p-2 text-center bg-danger bg-opacity-10">
+                            <i class="bi bi-x-circle text-danger fs-3"></i>
+                            <p class="text-danger small mb-0 text-truncate">${file.name}</p>
+                            <small class="text-danger">Không hợp lệ!</small>
+                        </div>`;
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        col.innerHTML = `
+                            <div class="border rounded overflow-hidden">
+                                <img src="${ev.target.result}" class="img-fluid" style="height:120px; width:100%; object-fit:cover;" />
+                                <p class="small text-muted text-center text-truncate mb-0 px-1">${file.name}</p>
+                            </div>`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+
+                preview.appendChild(col);
+            });
+        });
+    </script>
+}

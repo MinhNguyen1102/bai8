@@ -1,0 +1,134 @@
+@model List<Bai8.Models.Book>
+
+@{
+    ViewData["Title"] = "Danh sách sách";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="text-success">
+        <i class="bi bi-book"></i> Danh sách sách
+    </h1>
+    <a asp-action="Create" class="btn btn-success btn-lg shadow-sm">
+        <i class="bi bi-plus-circle"></i> Thêm sách
+    </a>
+</div>
+
+@if (Model == null || Model.Count == 0)
+{
+    <div class="alert alert-info text-center py-5">
+        <h4><i class="bi bi-info-circle"></i> Chưa có sách nào</h4>
+        <p class="mb-0">Nhấn <strong>"Thêm sách"</strong> để bắt đầu thêm sách mới.</p>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var book in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0">
+                    @{
+                        var images = book.GetImageList();
+                    }
+                    @if (images.Count > 0)
+                    {
+                        @if (images.Count == 1)
+                        {
+                            <img src="~/uploads/books/@images[0]"
+                                 class="card-img-top product-img"
+                                 alt="@book.Name" />
+                        }
+                        else
+                        {
+                            var carouselId = $"carousel-book-{book.Id}";
+                            <div id="@carouselId" class="carousel slide" data-bs-ride="carousel">
+                                <div class="carousel-indicators">
+                                    @for (int i = 0; i < images.Count; i++)
+                                    {
+                                        <button type="button"
+                                                data-bs-target="#@carouselId"
+                                                data-bs-slide-to="@i"
+                                                class="@(i == 0 ? "active" : "")"
+                                                aria-current="@(i == 0 ? "true" : "false")"></button>
+                                    }
+                                </div>
+                                <div class="carousel-inner">
+                                    @for (int i = 0; i < images.Count; i++)
+                                    {
+                                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                                            <img src="~/uploads/books/@images[i]"
+                                                 class="d-block w-100 product-img"
+                                                 alt="@book.Name - Ảnh @(i + 1)" />
+                                        </div>
+                                    }
+                                </div>
+                                <button class="carousel-control-prev" type="button"
+                                        data-bs-target="#@carouselId" data-bs-slide="prev">
+                                    <span class="carousel-control-prev-icon"></span>
+                                </button>
+                                <button class="carousel-control-next" type="button"
+                                        data-bs-target="#@carouselId" data-bs-slide="next">
+                                    <span class="carousel-control-next-icon"></span>
+                                </button>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="card-img-top product-img bg-light d-flex align-items-center justify-content-center">
+                            <span class="text-muted fs-1"><i class="bi bi-image"></i></span>
+                        </div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">@book.Name</h5>
+                        <p class="card-text text-danger fs-5 fw-semibold">
+                            @book.Price.ToString("N0") VNĐ
+                        </p>
+                        @if (images.Count > 1)
+                        {
+                            <small class="text-muted">
+                                <i class="bi bi-images"></i> @images.Count ảnh
+                            </small>
+                        }
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3 d-flex gap-2">
+                        <a asp-action="Edit" asp-route-id="@book.Id"
+                           class="btn btn-outline-warning btn-sm">
+                            <i class="bi bi-pencil"></i> Sửa
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@book.Id"
+                           class="btn btn-outline-danger btn-sm"
+                           onclick="return confirm('Bạn có chắc muốn xóa sách này?')">
+                            <i class="bi bi-trash"></i> Xóa
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<style>
+    .product-img {
+        height: 250px;
+        object-fit: cover;
+    }
+
+    .card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .carousel-control-prev-icon,
+    .carousel-control-next-icon {
+        background-color: rgba(0, 0, 0, 0.5);
+        border-radius: 50%;
+        padding: 12px;
+    }
+</style>
